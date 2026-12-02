@@ -1,0 +1,5 @@
+Application,ProcessID,SwapChainAddress,PresentRuntime,SyncInterval,PresentFlags,AllowsTearing,PresentMode,CPUStartTime,MsBetweenSimulationStart,MsPCLatency,MsBetweenPresents,MsBetweenAppStart,MsCPUBusy,MsCPUWait,MsGPULatency,MsGPUTime,MsGPUBusy,MsGPUWait,MsAnimationError,AnimationTime,MsBetweenDisplayChange,MsUntilDisplayed,MsRenderPresentLatency
+"Fixture Game, Deluxe.exe",4321,0x000001,DXGI,0,0,1,Hardware: Independent Flip,1000.0,NA,NA,16.67,16.67,10.1,6.57,0.5,9.8,9.5,0.3,0.0,1000.0,16.67,5.2,4.1
+"Fixture Game, Deluxe.exe",4321,0x000001,DXGI,0,0,1,Hardware: Independent Flip,1016.67,NA,NA,16.70,16.70,10.0,6.70,0.5,9.9,9.6,0.3,0.0,1016.67,16.70,5.1,4.0
+"Fixture Game, Deluxe.exe",4321,0x000001,DXGI,0,0,1,Hardware: Independent Flip,1033.37,NA,NA,40.10,40.10,30.0,10.1,0.5,35.0,34.0,1.0,0.0,1033.37,NA,NA,NA
+"Fixture Game, Deluxe.exe",4321,0x000001,DXGI,0,0,1,Hardware: Independent Flip,1073.47,NA,NA,16.60,16.60,10.0,6.60,0.5,9.8,9.5,0.3,0.0,1073.47,56.80,5.0,4.0

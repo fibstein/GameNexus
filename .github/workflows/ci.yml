@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: Linux (pure logic, Ludusavi round-trip)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Rust format
+        working-directory: src-tauri
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Unit tests
+        working-directory: src-tauri
+        run: cargo test
+      - name: Ludusavi fixture round-trip
+        run: |
+          ./scripts/fetch-tools.sh
+          cd src-tauri
+          LUDUSAVI_BIN="$GITHUB_WORKSPACE/.tools/ludusavi" cargo test --test ludusavi_roundtrip -- --ignored --nocapture
+
+  windows:
+    name: Windows (adapters, Ludusavi round-trip, build)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Unit tests
+        working-directory: src-tauri
+        run: cargo test
+      - name: Windows adapter tests (prints collected JSON)
+        working-directory: src-tauri
+        run: cargo test --test windows_adapters -- --nocapture --test-threads=1
+      - name: Ludusavi fixture round-trip
+        shell: pwsh
+        run: |
+          ./scripts/fetch-tools.ps1
+          $env:LUDUSAVI_BIN = "$env:GITHUB_WORKSPACE\.tools\ludusavi\ludusavi.exe"
+          cd src-tauri
+          cargo test --test ludusavi_roundtrip -- --ignored --nocapture
+      - name: Build release binary (no installer)
+        working-directory: src-tauri
+        run: cargo build --release
